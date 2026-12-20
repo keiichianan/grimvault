@@ -27,7 +27,7 @@
     if(name==="down"&&f===1)return "assets/b1-down.webp";
     if(name==="down"&&f===2)return "assets/b2-stairs.webp";
     if(f===2 && name==="stairs")return "assets/b2-up.webp";
-    if(f>1)return "assets/b"+f+"-"+name+".webp";
+    if(f>1)return "assets/b"+f+"-"+name+".webp"+(f>=7?"?v=16":"");
     return "assets/"+(name==="corridor"?"corridor":"room-"+name)+".webp";
   }
   const button=(title,action,style="standard-btn",symbol="",value="",extra="")=>
