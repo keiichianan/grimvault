@@ -28,8 +28,11 @@ const Vault = (() => {
   const revivalHP = (s,i) => Math.ceil(maxHP(s,i)/2);
   const endgameUnlocked = s => floorCleared(s,11);
   const maxLevel = s => (s&&endgameUnlocked(s))?999:99;
-  const xpCapLevel = 20;
-  const stepXP = s => s.level<=xpCapLevel ? 30+(s.level-1)*18 : 372+(s.level-xpCapLevel)*30;
+  const xpCapLevel = 99;
+  const stepXP = s => {
+    const lv = Math.min(s.level, xpCapLevel);
+    return lv <= 20 ? 24 + (lv - 1) * 14 : 290 + (lv - 20) * 20;
+  };
   const clockLabel = tick => {
     const minutes = (18*60+40+tick)%(24*60);
     return String(Math.floor(minutes/60)).padStart(2,"0")+":"+String(minutes%60).padStart(2,"0");
