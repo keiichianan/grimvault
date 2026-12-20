@@ -17,8 +17,9 @@ function createCombat({roll,log,maxHP,maxMP,useSupply,castRevival,win,rescue,esc
   const scaled=(base,percent)=>Math.max(1,Math.round(base*percent/100));
   const range=(base,spread)=>[scaled(base,100-spread),scaled(base,100+spread)];
   const vary=(base,spread)=>scaled(base,100-spread+roll(2*spread+1));
-  const floorLimits=[0,4,5,6,6,7,8,8,8,8,8,4],maxEnemies=8;
-  const limitFor=depth=>floorLimits[depth]||(depth%11===0?4:8);
+  const floorLimits=[0,4,5,6,6,7,8,8,8,8,8,1],maxEnemies=8;
+  const isBossRush=depth=>(Dungeon.floors[depth]?.templateFloor||depth)===11;
+  const limitFor=depth=>isBossRush(depth)?1:(floorLimits[depth]||8);
   const depthScale=(depth,rate)=>depth<=11?1:1+(depth-11)*rate;
   const bossMaxHits=(depth,type)=>type===Dungeon.floors[11]?.boss?5:depth<=2?1:depth<=4?2:3;
   const rollBossHits=(depth,type)=>1+roll(bossMaxHits(depth,type));
@@ -37,6 +38,7 @@ function createCombat({roll,log,maxHP,maxMP,useSupply,castRevival,win,rescue,esc
     },{xp:0,gold:0});
   }
   function formation(pool,lead,depth) {
+    if(Dungeon.bossTypes.has(lead)||limitFor(depth)<=1)return [lead];
     const count=2+Math.floor((limitFor(depth)-1)*(roll(100)/100)**1.5);
     const others=pool.filter(type=>type!==lead);
     const types=[lead,others[roll(others.length)]];

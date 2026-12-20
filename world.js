@@ -225,7 +225,7 @@ const Vault = (() => {
     const types=boss?[type]:combat.formation(floor.roamingFoes,type,s.floor);
     s.battle=combat.create(s,types,tile,back);
     s.stepsUntilEncounter=encounterDistance();
-    const enemies=combat.groupTypes(s.battle).map(t=>foes[t].name+(boss?"":" ×"+types.filter(id=>id===t).length));
+    const enemies=combat.groupTypes(s.battle).map(t=>foes[t].name+(types.length===1?"":" ×"+types.filter(id=>id===t).length));
     const message=enemies.join("、")+"が現れた！";
     log(s,message,"combat");
     return {kind:"encounter",message};
