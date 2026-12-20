@@ -63,6 +63,7 @@ const Vault = (() => {
     if(!s || !finite(s.floor,1) || !floors[s.floor] || !isOpen(s,s.x,s.y))return false;
     if(!finite(s.dir)||s.dir>3||!finite(s.level,1)||s.level>maxLevel(s)||typeof s.completed!=="boolean")return false;
     if(s.stepsUntilEncounter!==undefined && !finite(s.stepsUntilEncounter,1))return false;
+    if(s.gateOpen!==undefined && s.gateOpen!==null && (!finite(s.gateOpen,1)||!floors[s.gateOpen]))return false;
     if(!["steps","clock","xp","gold","kills"].every(k=>finite(s[k])))return false;
     if(!Supplies.valid(s.pack))return false;
     if(!Equipment.valid(s))return false;
@@ -235,9 +236,13 @@ const Vault = (() => {
     log(s,"漆黒の竜玉を地上へ持ち帰った。十一層の迷宮を踏破！","gold");
     return {kind:"ending"};
   }
+  function nearGate(s,n=s.floor) {
+    const g=floors[n].places.gate;
+    return s.floor===n && Math.abs(s.x-g.x)+Math.abs(s.y-g.y)<=1;
+  }
   function markAt(s,tile,n=s.floor) {
     const mark=floors[n].marks[tile];
-    if(mark==="gate" && floorCleared(s,n))return n===deepest?"gate":"down";
+    if(mark==="gate" && floorCleared(s,n) && n<deepest && s.gateOpen===n)return "down";
     return mark;
   }
   function nearby(s) {
@@ -258,6 +263,7 @@ const Vault = (() => {
     const before=shopDepth(s);
     s.floor=n;
     Object.assign(s,floors[n].places[place]);
+    s.gateOpen=place==="gate"&&floorCleared(s,n)&&n<deepest?n:null;
     s.dir=directions.findIndex(d=>isOpen(s,s.x+d.dx,s.y+d.dy));
     visit(s);
     if(shopDepth(s)>before)restockMarket(s);
@@ -279,8 +285,10 @@ const Vault = (() => {
     if(!isOpen(s,next.x,next.y))return {kind:"blocked",message:"石壁が行く手を塞いでいる。"};
     const floor=floors[s.floor],m=memory(s),tile=positionKey(next),mark=markAt(s,tile);
     if(mark==="gate"&&!m.sigil)return {kind:"blocked",message:floor.item+"が必要だ。"+floor.shrine+"を探そう。"};
-    const back={x:s.x,y:s.y};
-    Object.assign(s,next);s.steps++;s.clock++;visit(s);
+    const back={x:s.x,y:s.y},wasOnGate=atKey(s)===gateKey(s.floor);
+    Object.assign(s,next);s.steps++;s.clock++;
+    if(s.gateOpen===s.floor && (wasOnGate || !nearGate(s)))s.gateOpen=null;
+    visit(s);
     if(mark==="gate")return startBattle(s,floor.boss,tile,back);
     if(!mark){
       s.stepsUntilEncounter=(s.stepsUntilEncounter ?? encounterDistance())-1;
@@ -382,13 +390,14 @@ const Vault = (() => {
   function win(s) {
     const b=s.battle,m=memory(s),floor=floors[s.floor],reward=combat.rewards(b);
     const boss=b.enemies.some(e=>e.type===floor.boss) && b.tile===gateKey(s.floor);
-    const wasCleared11=floorCleared(s,11);
+    const wasCleared=floorCleared(s,s.floor),wasCleared11=floorCleared(s,11);
     if(boss && !m.cleared.includes(b.tile))m.cleared.push(b.tile);
+    if(boss && s.floor<deepest)s.gateOpen=s.floor;
     s.kills+=b.enemies.length;s.gold+=reward.gold;s.xp+=reward.xp;
     const message="戦闘に勝利！　"+b.enemies.length+"体を討伐。+"+reward.gold+" G　+"+reward.xp+" EXP";
     log(s,message,"gold");
     if(boss){
-      log(s,"「"+floor.reward+"」を入手した。","green");
+      log(s,wasCleared?"「"+floor.gate+"」の守護者を再び撃破した。":"「"+floor.reward+"」を入手した。","green");
       if(s.floor===11&&!wasCleared11)log(s,"やりこみ要素が解放された！　レベル上限が999になり、地下12階〜地下100階への道が開かれた！","gold");
     }
     const chest=Equipment.drop(s,boss,roll);
@@ -411,10 +420,14 @@ const Vault = (() => {
     return home.kind==="ending"?home:{kind:"defeat"};
   }
   function escapeBattle(s,i) {
+    const b=s.battle;
+    const bypassed=b.tile===gateKey(s.floor) && floorCleared(s,s.floor) && s.floor<deepest;
     s.autoBattle=false;
-    Object.assign(s,s.battle.back);s.battle=null;reveal(s);
-    log(s,heroes[i].name+"の合図で、一行は戦闘から退却した。","green");
-    return {kind:"fled",message:"戦闘から退却した。"};
+    Object.assign(s,b.back);s.battle=null;
+    if(bypassed)s.gateOpen=s.floor;
+    reveal(s);
+    log(s,heroes[i].name+"の合図で、一行は戦闘から退却した。"+(bypassed?"奥の下り階段が使える。":""),"green");
+    return {kind:"fled",message:bypassed?"戦闘から退却した。下り階段が使える。":"戦闘から退却した。"};
   }
   function rest(s,base=false) {
     if(s.battle)return {kind:"blocked",message:"戦闘中は休息できない。"};
