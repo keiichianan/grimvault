@@ -119,7 +119,7 @@ const BattleView = (() => {
       let image,title,details,meta;
       if(scope==="ally"||scope==="fallen"){
         image='assets/hero-'+id+'.webp';title=heroes[id].name;
-        details=heroes[id].job+(s.heroes[id].hp===0?'　死亡':'');
+        details=Adventurers.title(s,id)+(s.heroes[id].hp===0?'　死亡':'');
         meta=scope==="fallen"?'蘇生後 HP '+Vault.revivalHP(s,id):'HP '+s.heroes[id].hp+' / '+Vault.maxHP(s,id);
       }else{
         const single=scope==="one",type=single?b.enemies[id].type:id,def=Vault.foes[type];
