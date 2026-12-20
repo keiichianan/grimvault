@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Grimvault">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <meta name="theme-color" content="#101310">
+  <meta name="description" content="四人の探索隊を率いて地下十階の迷宮を進み、虚無の王座で暁の王冠を取り戻す。一人称視点の迷宮探索RPG、グリムヴォルト。">
+  <title>GRIMVAULT | グリムヴォルトの迷宮</title>
+  <link rel="icon" type="image/svg+xml" href="assets/sigil.svg">
+  <link rel="preload" as="image" href="assets/corridor.webp">
+  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="battle.css?v=12">
+  <script defer src="icons.js?v=12"></script>
+  <script defer src="dungeon.js?v=12"></script>
+  <script defer src="supplies.js?v=12"></script>
+  <script defer src="equipment.js?v=12"></script>
+  <script defer src="adventurers.js?v=12"></script>
+  <script defer src="combat.js?v=12"></script>
+  <script defer src="world.js?v=12"></script>
+  <script defer src="battle-view.js?v=12"></script>
+  <script defer src="gear-view.js?v=12"></script>
+  <script defer src="game.js?v=12"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="assets/sigil.svg" width="43" height="49" alt="">
+        <div><div class="wordmark">Grimvault</div><div class="brand-jp">グリムヴォルトの迷宮</div></div>
+      </div>
+      <nav class="main-nav" aria-label="メインメニュー">
+        <button class="nav-item active" data-action="explore" data-nav="explore" aria-current="page"><i data-icon="compass"></i><span>迷宮探索</span></button>
+        <button class="nav-item" data-action="map" data-nav="map"><i data-icon="map"></i><span>地図</span></button>
+        <button class="nav-item" data-action="bag" data-nav="bag"><i data-icon="bag"></i><span>所持品</span></button>
+      </nav>
+      <div class="top-tools">
+        <div class="gold-count" aria-label="所持金"><i data-icon="coins"></i><span id="gold">120</span><small>G</small></div>
+        <span class="tool-divider"></span>
+        <button id="sound-button" data-action="sound" class="icon-button" aria-label="効果音をオンにする" title="効果音をオンにする"><i data-icon="soundOff"></i></button>
+        <button data-action="settings" class="icon-button" aria-label="設定" title="設定"><i data-icon="settings"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="game-layout">
+    <section class="explore-column" aria-labelledby="floor-title">
+      <div class="section-top floor-heading">
+        <button id="floor-badge" class="floor-badge" data-action="map" aria-label="現在の階の地図を開く">B1F</button><h1 id="floor-title">忘却の回廊</h1>
+        <span class="heading-rule"></span>
+        <span id="mode-badge" class="mode-badge"><span></span><b>探索中</b></span>
+      </div>
+      <div class="game-frame" id="game-frame">
+        <div id="viewport" class="viewport" role="region" aria-label="一人称視点の迷宮">
+          <div class="scene-shift" id="scene-shift"><img id="scene-image" class="scene-image" src="assets/corridor.webp" alt="松明が灯る石造りの回廊"></div>
+          <div class="vignette"></div>
+          <div class="compass-hud" aria-label="北を向いている" id="compass">
+            <div class="compass-ruler"><span id="compass-left">NW</span><i></i><strong id="compass-center">N</strong><i></i><span id="compass-right">NE</span></div>
+            <div class="compass-pointer"></div>
+          </div>
+          <button class="expand" data-action="expand" aria-label="大画面表示" title="大画面表示"><i data-icon="expand"></i></button>
+          <div id="enemy-layer" class="enemy-layer" hidden></div>
+          <div id="scene-notice" class="scene-notice" role="status"></div>
+          <div class="position-hud"><i data-icon="locate"></i><span>X <b id="coord-x">03</b></span><em></em><span>Y <b id="coord-y">10</b></span></div>
+          <button id="mini-map-button" class="mini-map" data-action="map" aria-label="地図を開く"><canvas id="mini-map" width="134" height="100"></canvas><span><i data-icon="map"></i> AUTO MAP</span></button>
+          <i class="corner corner-tl"></i><i class="corner corner-tr"></i><i class="corner corner-bl"></i><i class="corner corner-br"></i>
+        </div>
+        <div id="combat-report" class="combat-report" role="status" hidden><i data-icon="scroll"></i><span></span></div>
+        <div id="controls" class="control-deck" aria-label="コマンド"></div>
+      </div>
+      <section class="log-panel bordered-panel" aria-labelledby="log-title">
+        <div class="panel-heading"><i data-icon="scroll"></i><h2 id="log-title">冒険の記録</h2><span class="english-label">Adventure Log</span><button data-action="logs" class="subtle-button"><i data-icon="list"></i>履歴</button></div>
+        <div id="log-preview" class="log-preview" role="log" aria-live="polite" aria-relevant="additions"></div>
+      </section>
+    </section>
+
+    <aside class="party-column" aria-label="探索隊の状態">
+      <div class="section-top party-title"><i data-icon="party"></i><h2>探索パーティー</h2><span class="heading-rule"></span><span class="party-number"><b id="alive-count">4</b> / 4</span></div>
+      <div id="party" class="party" aria-label="冒険者"></div>
+      <section class="quest-panel bordered-panel" aria-labelledby="quest-label">
+        <div class="quest-ornament" aria-hidden="true"><i data-icon="questSigil"></i></div>
+        <div class="panel-heading"><i data-icon="quest"></i><h2 id="quest-label">探索目標</h2><span class="english-label">Quest</span></div>
+        <div class="quest-content">
+          <h3 id="quest-title">蒼の封印石を取り戻す</h3>
+          <p id="quest-step"><span></span><span>東の祭壇で封印の鍵を探す</span></p>
+          <div class="quest-track" id="quest-track" aria-label="目標の進行度"></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="statusbar"><div class="statusbar-inner"><span class="save-state" id="save-state"><i data-icon="crystal"></i><span>自動セーブ有効</span></span><button data-action="guide" class="guide-link"><i data-icon="keyboard"></i>操作ガイド<span class="help-key">?</span></button></div></footer>
+  <dialog id="modal" aria-labelledby="dialog-title">
+    <div class="dialog-frame">
+      <div class="dialog-header"><span id="dialog-icon"></span><h2 id="dialog-title"></h2><span class="heading-rule"></span><button id="dialog-close" class="icon-button" data-action="close" aria-label="閉じる"><i data-icon="close"></i></button></div>
+      <div id="dialog-content"></div>
+    </div>
+  </dialog>
+  <noscript>このゲームを遊ぶには、ブラウザでJavaScriptを有効にしてください。</noscript>
+</body>
+</html>
